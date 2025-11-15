@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cadastro de Jogos - Fadini's Games</title>
+
+  <!-- Bootstrap 5 + Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    /* ======== VARIÁVEIS VISUAIS ======== */
+    :root {
+      --card-radius: 12px;
+      --gray-dark: #2b2b2b;
+    }
+
+    /* ======== MODO DARK (global) ======== */
+    body.dark-mode {
+      background-color: #0f1112 !important;
+      color: #eaeaea !important;
+    }
+
+    /* Navbar / footer contrast */
+    body.dark-mode .navbar,
+    body.dark-mode footer {
+      background-color: #151617 !important;
+    }
+
+    body.dark-mode .text-muted {
+      color: #ffffff3d !important
+    }
+
+    body.dark-mode .navbar-brand,
+    body.dark-mode .nav-link,
+    body.dark-mode .btn {
+      color: #fff !important;
+    }
+
+    /* Conteúdo com fundo claro por padrão */
+    .content-card {
+      background: #fff;
+      border-radius: var(--card-radius);
+    }
+
+    body.dark-mode .content-card {
+      background: var(--gray-dark);
+      color: #fff;
+    }
+
+    /* Inputs adaptados */
+    .form-control.dark,
+    .form-select.dark {
+      background-color: #2b2b2b !important;
+      color: #fff !important;
+      border: 1px solid #444 !important;
+    }
+
+    /* Preview cards */
+    .preview-card {
+      border-radius: var(--card-radius);
+      transition: transform .18s, box-shadow .18s, opacity .35s;
+    }
+
+    .preview-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Imagem ajustada dentro do card */
+    .preview-card .card-img-top {
+      height: 180px;
+      object-fit: contain;
+      background: #f8f9fa;
+      padding: 12px;
+      border-top-left-radius: var(--card-radius);
+      border-top-right-radius: var(--card-radius);
+    }
+
+    body.dark-mode .preview-card .card-img-top {
+      background: #222;
+    }
+
+    #btnDarkMode {
+      border: none !important;
+      /* remove borda */
+      outline: none !important;
+      /* remove contorno ao clicar */
+      box-shadow: none !important;
+      /* remove sombra de foco */
+      background: transparent !important;
+      /* fundo transparente */
+      padding: 8px;
+      border-radius: 50%;
+      /* deixa o botão mais elegante */
+      transition: 0.3s ease;
+    }
+
+    #btnDarkMode:hover {
+      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.1);
+      /* leve hover */
+    }
+
+
+    /* Fade-in / fade-out */
+    .fade-in {
+      animation: fadeIn .45s ease both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .fade-out {
+      opacity: 0 !important;
+      transform: scale(.96);
+      transition: opacity .4s ease, transform .4s ease;
+    }
+
+    /* Botão comprar animado */
+    .btn-comprar {
+      transition: transform .18s, box-shadow .18s;
+    }
+
+    .btn-comprar:hover {
+      transform: scale(1.03);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Caixa de formulário com padding responsivo */
+    .form-wrapper {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Garantir legibilidade */
+    input::placeholder,
+    .form-select option {
+      color: #666;
+    }
+
+    body.dark-mode input::placeholder {
+      color: #bfbfbf !important;
+    }
+
+    /* Pequenas melhorias mobile */
+    @media (max-width: 576px) {
+      .preview-card .card-img-top {
+        height: 140px;
+      }
+    }
+
+    .navbar-nav {
+      padding: 5px;
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+
+  <!-- NAVBAR (padronizada) -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="home.html"><i class="bi bi-controller"></i> Fadini's Games</a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div id="navMenu" class="collapse navbar-collapse">
+        <!-- menu direito (Cadastro texto + Carrinho + DarkMode) -->
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item me-3">
+            <a class="nav-link position-relative" href="carrinho.html" title="Ver carrinho">
+              <i class="bi bi-cart4 fs-5"></i>
+              <span id="contadorCarrinho"
+                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <button id="btnDarkMode" class="btn btn-outline-light" aria-label="Alternar tema">
+              <i id="iconeDark" class="bi bi-moon-stars-fill"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTEÚDO -->
+  <main class="pt-5 mt-4 form-wrapper">
+    <div class="container">
+
+      <h2 class="text-center mb-4 fw-bold">Cadastro de Jogos</h2>
+
+      <!-- Formulário e preview em grid -->
+      <div class="row g-4">
+
+        <!-- FORMULÁRIO -->
+        <div class="col-lg-6">
+          <div class="p-4 content-card shadow-sm">
+            <!-- comentario: formulário principal -->
+            <form id="formJogo" novalidate>
+              <div class="mb-3">
+                <label class="form-label">Nome do Jogo</label>
+                <input id="nome" class="form-control" placeholder="Ex: The Last of Us">
+              </div>
+
+              <div class="row g-3">
+                <div class="col-6">
+                  <label class="form-label">Preço (R$)</label>
+                  <input id="preco" type="number" class="form-control" step="0.01" min="0.01" placeholder="99.90">
+                </div>
+
+                <div class="col-6">
+                  <label class="form-label">Plataforma</label>
+                  <select id="plataforma" class="form-select">
+                    <option value="">Selecione...</option>
+                    <option>PC</option>
+                    <option>PlayStation 4</option>
+                    <option>PlayStation 5</option>
+                    <option>Xbox one</option>
+                    <option>Xbox one X/S</option>
+                    <option>Nintendo Switch</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row g-3 mt-2">
+                <div class="col-6">
+                  <label class="form-label">Categoria</label>
+                  <select id="categoria" class="form-select">
+                    <option value="">Selecione...</option>
+                    <option>Ação</option>
+                    <option>Aventura</option>
+                    <option>RPG</option>
+                    <option>Corrida</option>
+                    <option>Esporte</option>
+                  </select>
+                </div>
+
+                <div class="col-6">
+                  <label class="form-label">Distribuidora</label>
+                  <input id="distribuidora" class="form-control" placeholder="Ex: Ubisoft">
+                </div>
+              </div>
+
+              <div class="mb-3 mt-3">
+                <label class="form-label">Imagem do Jogo (do seu PC)</label>
+                <input id="imagem" type="file" accept="image/*" class="form-control">
+              </div>
+
+              <div class="d-grid mt-3">
+                <button id="btnSalvar" class="btn btn-success btn-lg"> <i class="bi bi-check-circle-fill"></i> Adicionar
+                  Jogo</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- PREVIEWS / LISTA -->
+        <div class="col-lg-6">
+          <div class="p-4 content-card shadow-sm">
+            <h5 class="mb-3">Prévia dos Jogos Cadastrados</h5>
+
+            <!-- area de cards -->
+            <div id="previewJogos" class="row g-3"></div>
+
+            <!-- mensagem se vazio -->
+            <p id="mensagemVazio" class="text-muted mt-3 d-none">Nenhum jogo cadastrado ainda.</p>
+          </div>
+        </div>
+
+      </div> <!-- /row -->
+    </div> <!-- /container -->
+  </main>
+
+  <!-- SCRIPTS -->
+  <script>
+
+    // elementos importantes
+    const btnDark = document.getElementById('btnDarkMode');
+    const iconeDark = document.getElementById('iconeDark');
+    const body = document.body;
+
+    const form = document.getElementById('formJogo');
+    const previewJogos = document.getElementById('previewJogos');
+    const mensagemVazio = document.getElementById('mensagemVazio');
+    const contadorCarrinhoElem = document.getElementById('contadorCarrinho');
+
+    // aplica tema salvo no localStorage ao carregar
+    (function aplicarTemaInicial() {
+      if (localStorage.getItem('tema') === 'dark') {
+        body.classList.add('dark-mode');
+        iconeDark.classList.replace('bi-moon-stars-fill', 'bi-sun-fill');
+        // marcar inputs/cards como dark — atualizados dinamicamente ao gerar cards
+      }
+    })();
+
+    // alterna tema e salva preferência
+    btnDark.addEventListener('click', () => {
+      const isDark = body.classList.toggle('dark-mode');
+      iconeDark.classList.replace(isDark ? 'bi-moon-stars-fill' : 'bi-sun-fill', isDark ? 'bi-sun-fill' : 'bi-moon-stars-fill');
+      localStorage.setItem('tema', isDark ? 'dark' : 'light');
+      // atualizar classes visuais nos inputs/cards
+      atualizarAparenciaCampos();
+      carregarPreview(); // reaplica classes aos cards
+    });
+
+    // atualiza classes dark em inputs e selects
+    function atualizarAparenciaCampos() {
+      const adicionarClass = body.classList.contains('dark-mode');
+      document.querySelectorAll('.form-control, .form-select').forEach(el => {
+        if (adicionarClass) el.classList.add('dark'); else el.classList.remove('dark');
+      });
+      document.querySelectorAll('.content-card').forEach(el => {
+        if (adicionarClass) el.classList.add('card-dark'); else el.classList.remove('card-dark');
+      });
+    }
+
+    /* ----------- Contador do carrinho (sincronizado) ----------- */
+    function atualizarContadorCarrinho() {
+      const carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+      contadorCarrinhoElem.textContent = carrinho.length;
+    }
+    atualizarContadorCarrinho();
+
+    /* ----------- Validações e salvar jogo ----------- */
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      // ler valores
+      const nome = document.getElementById('nome').value.trim();
+      const preco = parseFloat(document.getElementById('preco').value);
+      const plataforma = document.getElementById('plataforma').value;
+      const categoria = document.getElementById('categoria').value;
+      const distribuidora = document.getElementById('distribuidora').value.trim();
+      const arquivo = document.getElementById('imagem').files[0];
+
+      // validações amigáveis
+      if (!nome) return alert('⚠️ Informe o nome do jogo.');
+      if (isNaN(preco) || preco <= 0) return alert('⚠️ Preço deve ser um número maior que 0.');
+      if (!plataforma) return alert('⚠️ Escolha a plataforma.');
+      if (!categoria) return alert('⚠️ Escolha a categoria.');
+      if (!distribuidora) return alert('⚠️ Informe a distribuidora.');
+      if (!arquivo) return alert('⚠️ Selecione uma imagem para o jogo.');
+
+      // ler imagem como base64 para salvar no localStorage
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const imagemBase64 = ev.target.result;
+
+        const jogos = JSON.parse(localStorage.getItem('jogos')) || [];
+
+        const novo = {
+          id: Date.now(),
+          nome,
+          preco: Number(preco),
+          plataforma,
+          categoria,
+          distribuidora,
+          imagem: imagemBase64
+        };
+
+        jogos.push(novo);
+        localStorage.setItem('jogos', JSON.stringify(jogos));
+
+        // limpar campos e atualizar preview
+        form.reset();
+        atualizarAparenciaCampos();
+        carregarPreview();
+        alert('✅ Jogo cadastrado com sucesso!');
+      };
+      reader.readAsDataURL(arquivo);
+    });
+
+    /* ----------- Carregar prévia de jogos ----------- */
+    function carregarPreview() {
+      const jogos = JSON.parse(localStorage.getItem('jogos')) || [];
+      previewJogos.innerHTML = '';
+
+      if (jogos.length === 0) {
+        mensagemVazio.classList.remove('d-none');
+        return;
+      } else {
+        mensagemVazio.classList.add('d-none');
+      }
+
+      // para cada jogo criar card
+      jogos.slice().reverse().forEach((j, idx) => { // mostrar mais recente primeiro
+        const col = document.createElement('div');
+        col.className = 'col-12 mb-3';
+
+        col.innerHTML = `
+          <div class="card preview-card shadow-sm h-100 ${body.classList.contains('dark-mode') ? 'card-dark' : ''} fade-in" data-id="${j.id}">
+            <div class="row g-0 align-items-center">
+              <div class="col-4">
+                <img src="${j.imagem}" class="card-img-top w-100" alt="${escapeHtml(j.nome)}">
+              </div>
+              <div class="col-8">
+                <div class="card-body">
+                  <h6 class="card-title mb-1">${escapeHtml(j.nome)}</h6>
+                  <p class="mb-1 text-muted">${escapeHtml(j.distribuidora)}</p>
+                  <p class="mb-1"><small><strong>${escapeHtml(j.categoria)}</strong> — ${escapeHtml(j.plataforma)}</small></p>
+                  <div class="d-flex gap-2 mt-2">
+                    <div class="text-success fw-bold">R$ ${Number(j.preco).toFixed(2)}</div>
+                    <button class="btn btn-sm btn-danger ms-auto btnExcluir"><i class="bi bi-trash-fill"></i> Excluir</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        // anexar e ligar evento excluir com animação fade-out
+        previewJogos.appendChild(col);
+
+        const btn = col.querySelector('.btnExcluir');
+        btn.addEventListener('click', () => excluirComAnimacao(j.id, col));
+      });
+    }
+
+    // função segura para escapar texto em HTML (evita injeção)
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"'`=\/]/g, function (s) {
+        return ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;', '=': '&#61;', '/': '&#47;'
+        })[s];
+      });
+    }
+
+    /* ----------- Excluir com animação fade-out ----------- */
+    function excluirComAnimacao(id, elementoCol) {
+      if (!confirm('Deseja realmente excluir este jogo?')) return;
+
+      // aplica classe fade-out
+      const card = elementoCol.querySelector('.preview-card');
+      if (card) card.classList.add('fade-out');
+
+      // aguarda animação e remove do storage
+      setTimeout(() => {
+        let jogos = JSON.parse(localStorage.getItem('jogos')) || [];
+        jogos = jogos.filter(x => x.id !== id);
+        localStorage.setItem('jogos', JSON.stringify(jogos));
+        carregarPreview();
+      }, 380);
+    }
+
+    /* ----------- Inicialização (preencher filtros/contador) ----------- */
+    function init() {
+      atualizarAparenciaCampos();
+      carregarPreview();
+      atualizarContadorCarrinho();
+    }
+    init();
+
+    // expor função adicionarCarrinho global (usada também na home)
+    window.adicionarCarrinho = function (id) {
+      const jogos = JSON.parse(localStorage.getItem('jogos')) || [];
+      const carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+      const jogo = jogos.find(j => j.id === id);
+      if (!jogo) return;
+      carrinho.push(jogo);
+      localStorage.setItem('carrinho', JSON.stringify(carrinho));
+      atualizarContadorCarrinho();
+      // notificação curta
+      const alerta = document.createElement('div');
+      alerta.className = 'alert alert-success position-fixed top-0 end-0 m-3 shadow-sm';
+      alerta.style.zIndex = '9999';
+      alerta.innerHTML = '<i class="bi bi-check2-circle"></i> Adicionado ao carrinho!';
+      document.body.appendChild(alerta);
+      setTimeout(() => alerta.remove(), 1200);
+    };
+  </script>
+
+  <!-- Bootstrap JS (bundle) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
